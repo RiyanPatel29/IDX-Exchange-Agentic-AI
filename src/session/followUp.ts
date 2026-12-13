@@ -198,7 +198,11 @@ export function interpretFollowUp(text: string, s: SessionState): FollowUp {
   if (sort && (sort !== s.sort || s.mode !== "structured")) changes.push(`sort → ${sort}`);
 
   if (!changes.length) {
-    // Nothing we understood as a search change. Let the agent answer normally.
+    // They named the same city again ("homes in Irvine with a big backyard"): that's a search,
+    // so run it again instead of going quiet. Otherwise let the agent answer normally.
+    if (parsed.city && /\b(homes?|houses?|condos?|townho\w+|places?|listings?|properties|show|find|search|looking)\b|\bin\s+/i.test(text)) {
+      return { kind: "search", filters, sort: sort ?? s.sort, refined: false, changes: [] };
+    }
     return { kind: "none" };
   }
   return { kind: "search", filters, sort: sort ?? s.sort, refined: true, changes };

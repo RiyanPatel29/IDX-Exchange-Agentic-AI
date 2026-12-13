@@ -48,7 +48,11 @@ export function planMarket(text: string, s: SessionState): MarketPlan | null {
     const f = parsePropertyQuery(text);
     // "show me condos in Tustin" / "under 1M" after a market answer means they want listings now
     if (f.maxPrice != null || f.minPrice != null || f.pool || f.hasView || SEARCH_VERBS.test(text)) return null;
-    const city = cityFromFollowUp(text) ?? f.city;
+    // A city only continues the market talk in follow-up form ("what about Tustin", "and Tustin?",
+    // "compare it with Tustin"). "condos in Tustin" or "quiet street in Irvine" is a new search.
+    const followUpCity = cityFromFollowUp(text) ?? (ADD_TO_COMPARE.test(text) ? f.city : null);
+    const bareCityOnly = f.city && text.replace(new RegExp(f.city, "i"), "").replace(/[^a-z]/gi, "").length === 0 ? f.city : null;
+    const city = followUpCity ?? bareCityOnly;
     const months = HAS_WINDOW.test(text) ? parseMarketQuery(text).months : p.months;
     const type = f.type ?? p.type;
     const beds = f.beds ?? p.beds;

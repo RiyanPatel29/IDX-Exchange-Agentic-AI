@@ -1,6 +1,8 @@
 # IDX Multi-Agent Real Estate Assistant
 
-Multi-agent AI assistant built on [OpenClaw](https://github.com/openclaw/openclaw) for IDX Exchange. It answers California real estate questions over WhatsApp using two real MLS tables: `rets_property` (55K active listings) and `california_sold` (98K sold comps). Runs on Claude via OpenClaw.
+Multi-agent AI assistant built on [OpenClaw](https://github.com/openclaw/openclaw) for IDX Exchange. It answers California real estate questions over WhatsApp using two real MLS tables: `rets_property` (55K active listings) and `california_sold` (98K sold comps): search with memory, market stats, description search, recommendations, knowledge answers, mixed requests, and email drafts you approve. Works with Gemini or Claude via OpenClaw.
+
+**Start here: [Capstone summary](docs/CAPSTONE.md)** · [Architecture](docs/ARCHITECTURE.md) · [Eval results](docs/EVAL_RESULTS.md)
 
 Built by Riyan · IDX Exchange Agentic AI Engineering Intern, Fall 2026
 
@@ -22,7 +24,7 @@ Built by Riyan · IDX Exchange Agentic AI Engineering Intern, Fall 2026
 | 9 | Multi-Agent Orchestration | Done | [Week 9 doc](docs/WEEK9_ORCHESTRATOR.md), `src/orchestrator/` (split mixed messages into jobs, route each to a specialist, shared context, failure isolation, `--trace`) |
 | 10 | WhatsApp Layer | Done | [Week 10 doc](docs/WEEK10_WHATSAPP.md), `src/whatsapp/`, `src/agent/assistant.ts` (help menu, shortcuts, input cleanup, message splitting, rate limits, privacy-safe logs), `npm run health` |
 | 11 | Email Agents & Safety | Done | [Week 11 doc](docs/WEEK11_EMAIL_SAFETY.md), `src/email/` (draft-then-approve, Gmail SMTP or outbox, caps, audit log), `src/safety/` (fair housing, data export, injection, private info, advice note) |
-| 12 | Capstone Demo | | |
+| 12 | Capstone Demo | Done | [Capstone doc](docs/CAPSTONE.md), [eval results](docs/EVAL_RESULTS.md), `npm run eval` (86 labeled messages), `npm run demo` (scripted end-to-end conversation) |
 
 ## Repo layout
 
@@ -34,7 +36,7 @@ src/tools/       Week 1 example tool
 src/search/      Week 2 parser + search CLIs
 src/db/          Week 3 MySQL pool, parameterized queries, property cards
 src/session/     Week 4 per-user session memory + follow-up rules
-src/agent/       Week 4-6 message router (npm run chat), market routing
+src/agent/       message pipeline: assistant.ts (Week 10), handleMessage.ts (Weeks 4-11), chat CLI
 src/market/      Week 5 market stats
 src/semantic/    Week 6 embeddings, vector store, hybrid search
 src/recommend/   Week 7 recommendation engine (scoring, likes, similar homes)
@@ -43,7 +45,9 @@ src/orchestrator/ Week 9 router: splits mixed messages, runs each specialist, st
 src/whatsapp/     Week 10 WhatsApp layer: input cleanup, commands, splitting, rate limit, logs, health check
 src/email/       Week 11 email agent: drafts, approval, Gmail SMTP or data/outbox, audit
 src/safety/      Week 11 safety rules checked before any agent runs
+src/eval/        Week 12 routing eval cases, eval runner, demo script
 knowledge/       Week 8 docs the assistant answers from (schema notes, RESO/Trestle, primer, guide)
+                 (the two schema files are the schema annotation document)
 tests/           unit tests (npm test) and DB tests (npm run test:db)
 sql/             DB/user setup (MLS dumps go in data/, which is gitignored)
 ```
@@ -73,6 +77,8 @@ npm run -s chat -- --user me "3 bed condos in Irvine under 1.5M"
 npm run -s chat -- --user me "how's the Irvine condo market?"
 npm run -s chat -- --user me "best deals in Irvine under 1.5M"
 npm run -s ask -- "what does months of supply mean?"
+npm run eval          # Week 12: routing accuracy on 86 labeled messages
+npm run demo          # Week 12: scripted end-to-end conversation on your data
 npm run embed:index -- --city Irvine && npm run -s chat -- --user me "quiet street with a big backyard in Irvine"
 cp -r skills/idx-assistant ~/.openclaw/workspace/skills/
 ```

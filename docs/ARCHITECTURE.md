@@ -8,7 +8,7 @@ Author: Riyan · IDX Exchange Agentic AI Engineering Intern
 
 ## 1. The big picture
 
-A user texts a question on WhatsApp. OpenClaw's gateway receives it, finds (or creates) that user's session, and hands the message to the agent. The agent reads the available skills, picks the one that fits, and calls that skill's tools. The tools run parameterized SQL against MySQL (`rets_property` for active listings, `california_sold` for sold comps) or call OpenAI for embeddings. Results go back to the agent, the session memory is updated, and a formatted reply goes back out over WhatsApp.
+A user texts a question on WhatsApp. OpenClaw's gateway receives it, finds (or creates) that user's session, and hands the message to the agent. The agent reads the available skills, picks the one that fits, and calls that skill's tools. The tools run parameterized SQL against MySQL (`rets_property` for active listings, `california_sold` for sold comps) or call an embedding API (Gemini by default, OpenAI optional) for description search. Results go back to the agent, the session memory is updated, and a formatted reply goes back out over WhatsApp.
 
 Handbook flow:
 
@@ -44,11 +44,16 @@ flowchart TB
 
     TOOLS -->|parameterized SQL<br/>max 50 rows| DB[(MySQL idx_exchange)]
     DB --- T1[[rets_property<br/>active listings]]
-    DB --- T2[[california_sold<br/>sold comps 2021-2025]]
-    TOOLS -->|embeddings + chat| OAI[OpenAI API]
+    DB --- T2[[california_sold<br/>sold comps from Mar 2026]]
+    TOOLS -->|embeddings| OAI[Gemini / OpenAI API]
     S5 -.->|draft only| HUMAN{{Human approves}}
     HUMAN -.-> MAIL[Gmail SMTP]
 ```
+
+> **Update after Week 12:** the design below held up. What was added on top: an orchestrator that
+> splits mixed messages across agents (Week 9), a WhatsApp layer with rate limits and logs (Week 10),
+> and safety rules that run before any agent (Week 11). The as-built diagram is in
+> [CAPSTONE.md](CAPSTONE.md#2-architecture).
 
 ## 3. Key components
 

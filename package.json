@@ -19,7 +19,9 @@
     "ask": "tsx src/rag/ragCli.ts ask",
     "rag:index": "tsx src/rag/ragCli.ts index",
     "rag:market-docs": "tsx src/rag/marketDocs.ts",
-    "health": "tsx src/whatsapp/health.ts"
+    "health": "tsx src/whatsapp/health.ts",
+    "eval": "tsx src/eval/runEval.ts",
+    "demo": "tsx src/eval/demo.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

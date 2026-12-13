@@ -247,9 +247,11 @@ export async function handleMessage(userId: string, text: string, deps: Deps): P
       if (action.refined && action.changes.length) {
         out = `🔄 Updated: ${action.changes.map(humanizeChange).join(", ")}\n\n${out}`;
       }
-      remember(s, msg, intent);
+      // report description searches as such (Week 12 eval caught these being labeled "search")
+      const ran = s.mode === "semantic" && s.semanticText && deps.semantic ? "semantic" : intent;
+      remember(s, msg, ran);
       await deps.store.save(s);
-      return { intent, text: out, changes: action.changes };
+      return { intent: ran, text: out, changes: action.changes };
     }
 
     default: {

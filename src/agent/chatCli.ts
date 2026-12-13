@@ -10,17 +10,8 @@
 //
 // If the message isn't a property request, it prints NOT_A_PROPERTY_REQUEST so the
 // agent knows to answer the user itself.
-import { assistant, type AssistantDeps } from "./assistant.ts";
-import { FileRateLimiter } from "../whatsapp/rateLimit.ts";
-import { FileLogger } from "../whatsapp/logger.ts";
-import { liveMailer } from "../email/mailer.ts";
-import { getListingsByIds } from "../db/listings.ts";
-import { FileSessionStore } from "../session/sessionStore.ts";
-import { searchActiveListings, getListingById, getSoldComps } from "../db/listings.ts";
-import { getMarketReport } from "../market/marketStats.ts";
-import { liveSemantic } from "../semantic/semanticDeps.ts";
-import { liveRecDeps } from "../recommend/recommend.ts";
-import { loadKnowledgeBase } from "../rag/ragDeps.ts";
+import { assistant } from "./assistant.ts";
+import { liveDeps as defaultDeps } from "./liveDeps.ts";
 import { closePool } from "../db/pool.ts";
 
 function parseArgs(argv: string[]) {
@@ -36,28 +27,6 @@ function parseArgs(argv: string[]) {
     else words.push(a);
   }
   return { text: words.join(" ").trim(), o };
-}
-
-export function defaultDeps(): AssistantDeps {
-  return {
-    limiter: new FileRateLimiter(),                           // Week 10
-    logger: new FileLogger(),                                 // Week 10
-    store: new FileSessionStore(),
-    search: searchActiveListings,
-    getListing: getListingById,
-    market: getMarketReport,                                  // Week 5
-    recentSales: (city, opts) => getSoldComps(city, opts),    // Week 5
-    rec: liveRecDeps(),                                       // Week 7
-    kb: loadKnowledgeBase,                                    // Week 8
-    email: {                                                  // Week 11
-      mailer: liveMailer(),
-      byIds: getListingsByIds,
-      ownerEmail: process.env.OWNER_EMAIL || process.env.EMAIL_USER || null,
-      ownerName: process.env.OWNER_NAME || null,
-      dailyLimit: Number(process.env.EMAIL_DAILY_LIMIT || 10),
-    },
-    semantic: liveSemantic(),                                 // Week 6 (undefined until the index is built)
-  };
 }
 
 async function main() {
@@ -89,3 +58,5 @@ main()
     process.exitCode = 1;
   })
   .finally(closePool);
+
+export { defaultDeps };

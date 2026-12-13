@@ -25,7 +25,8 @@ const STOP = new Set(`a an the and or but with without w for of in on at to from
   what about how which where who when one ones something anything else instead same now new
   sort order sorted rank top first last best high low highest lowest recent latest listed just
   cheapest cheaper newest biggest bigger largest priciest expensive affordable smaller fewer
-  ca california area city cities neighborhood`.split(/\s+/).filter(Boolean));
+  ca california area city cities neighborhood
+  fine matter matters doesn doesnt flexible whatever either way works care prefer preference sure yes`.split(/\s+/).filter(Boolean));
 
 const CITY_WORDS = new Set(KNOWN_CITIES.flatMap((c) => c.toLowerCase().split(" ")));
 
