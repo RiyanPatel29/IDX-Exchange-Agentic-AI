@@ -15,6 +15,7 @@ import { searchActiveListings, getListingById, getSoldComps } from "../db/listin
 import { getMarketReport } from "../market/marketStats.ts";
 import { liveSemantic } from "../semantic/semanticDeps.ts";
 import { liveRecDeps } from "../recommend/recommend.ts";
+import { loadKnowledgeBase } from "../rag/ragDeps.ts";
 import { closePool } from "../db/pool.ts";
 
 function parseArgs(argv: string[]) {
@@ -39,6 +40,7 @@ export function defaultDeps(): Deps {
     market: getMarketReport,                                  // Week 5
     recentSales: (city, opts) => getSoldComps(city, opts),    // Week 5
     rec: liveRecDeps(),                                       // Week 7
+    kb: loadKnowledgeBase,                                    // Week 8
     semantic: liveSemantic(),                                 // Week 6 (undefined until the index is built)
   };
 }

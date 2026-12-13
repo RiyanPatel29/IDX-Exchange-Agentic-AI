@@ -1,9 +1,9 @@
 ---
 name: idx-assistant
-description: Main IDX real estate assistant with memory. Use for ANY message about finding homes, condos, townhomes or land in California, follow-ups on an earlier search ("more", "next", "only ones with a pool", "cheaper", "what about Tustin", "tell me about #2", "sort by newest", "start over"), descriptive requests ("quiet street with a big backyard", "modern kitchen near a park"), recommendations ("recommend", "best deals", "homes like #2", "I like #3", "not #4", "my favorites"), and market questions (prices, median, price per sqft, days on market, trends, recent sales, buyer's vs seller's market, comparing cities). Remembers each user's last search.
+description: Main IDX real estate assistant with memory. Use for ANY message about finding homes, condos, townhomes or land in California, follow-ups on an earlier search ("more", "next", "only ones with a pool", "cheaper", "what about Tustin", "tell me about #2", "sort by newest", "start over"), descriptive requests ("quiet street with a big backyard", "modern kitchen near a park"), questions about real estate terms and the MLS data ("what does DOM mean?", "which column has bedrooms?"), recommendations ("recommend", "best deals", "homes like #2", "I like #3", "not #4", "my favorites"), and market questions (prices, median, price per sqft, days on market, trends, recent sales, buyer's vs seller's market, comparing cities). Remembers each user's last search.
 ---
 
-# IDX Assistant (Weeks 4-7: search with memory, market stats, description search, recommendations)
+# IDX Assistant (Weeks 4-8: search with memory, market stats, description search, recommendations, knowledge)
 
 Every property message goes through one command. It remembers the user's last search,
 so follow-ups refine it instead of starting over. Replaces the `property-search` skill
@@ -46,6 +46,16 @@ sales of the same type nearby, and freshness, and they learn from what the user 
 - "homes like #2", "more like this one" (after "tell me about #2")
 - "I like #2", "#3 looks great", "not #4", "hide #1" (tunes future picks)
 - "my favorites", "clear my likes"
+
+Knowledge questions (Week 8) also go through the same command. It answers from the IDX knowledge
+base (schema notes, RESO/Trestle notes, a real estate primer, the assistant guide and market summaries)
+and ends with a 📚 Source line:
+
+- "what does months of supply mean?", "what is escrow?", "what's a good sale-to-list ratio?"
+- "which column has the number of bedrooms?", "how do I join the two tables?", "what is Trestle?"
+- "how do you score recommendations?", "what can you do?"
+
+If you rephrase a knowledge answer, use only what it says and keep the source line.
 
 Market questions (Week 5) go through the same command:
 

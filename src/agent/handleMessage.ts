@@ -4,6 +4,7 @@
 // Week 5 adds market questions ("how's the Irvine condo market?", "compare Irvine vs Tustin").
 // Week 6 adds description search ("quiet street with a big backyard") via embeddings.
 // Week 7 adds recommendations ("best deals in Irvine", "homes like #2", "I like #3").
+// Week 8 adds knowledge questions ("what does months of supply mean?") answered from docs.
 //
 // Database calls are passed in (deps) so tests can run without MySQL.
 import type { PropertyFilters } from "../search/parsePropertyQuery.ts";
@@ -22,6 +23,8 @@ import { parseRecIntent, type RecIntent } from "../recommend/recIntent.ts";
 import { recommend, type RecDeps } from "../recommend/recommend.ts";
 import { formatRecPage, formatFavorites } from "../recommend/formatRec.ts";
 import { parsePropertyQuery, activeFilters } from "../search/parsePropertyQuery.ts";
+import type { KnowledgeBase } from "../rag/knowledgeBase.ts";
+import { answerQuestion, isKnowledgeQuestion } from "../rag/answer.ts";
 import { interpretFollowUp, median } from "../session/followUp.ts";
 import { newSession, type SessionState, type SessionStore } from "../session/sessionStore.ts";
 
@@ -36,11 +39,13 @@ export interface Deps {
   semantic?: (text: string, f: Partial<PropertyFilters>, opts: { page: number; limit: number }) => Promise<SemanticResult>;
   // Week 7 (optional so older tests don't need it)
   rec?: RecDeps;
+  // Week 8 (optional)
+  kb?: () => Promise<KnowledgeBase>;
 }
 
 export interface Reply {
   intent: string;      // reset | search | refine | page | details | need_city | market | need_market_city
-                       // | semantic | recommend | similar | like | dislike | favorites | none
+                       // | semantic | recommend | similar | like | dislike | favorites | knowledge | none
   text: string | null; // null = not a property message, the agent should answer itself
   changes?: string[];
 }
@@ -113,6 +118,16 @@ async function runSearch(
 export async function handleMessage(userId: string, text: string, deps: Deps): Promise<Reply> {
   const s = await deps.store.get(userId);
   const msg = String(text || "").trim();
+
+  // Week 8: "what does DOM mean?" -> answer from the knowledge base (only when the docs cover it)
+  if (deps.kb && isKnowledgeQuestion(msg) && !parsePropertyQuery(msg).city) {
+    const a = await answerQuestion(await deps.kb(), msg);
+    if (a.confident) {
+      remember(s, msg, "knowledge");
+      await deps.store.save(s);
+      return { intent: "knowledge", text: a.text };
+    }
+  }
 
   // Week 7: recommendations, "homes like #2", likes/dislikes
   if (deps.rec) {

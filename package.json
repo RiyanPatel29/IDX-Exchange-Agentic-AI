@@ -15,7 +15,10 @@
     "market": "tsx src/market/marketCli.ts",
     "embed:index": "tsx src/semantic/indexCli.ts",
     "semantic": "tsx src/semantic/semanticCli.ts",
-    "recommend": "tsx src/recommend/recommendCli.ts"
+    "recommend": "tsx src/recommend/recommendCli.ts",
+    "ask": "tsx src/rag/ragCli.ts ask",
+    "rag:index": "tsx src/rag/ragCli.ts index",
+    "rag:market-docs": "tsx src/rag/marketDocs.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -18,7 +18,7 @@ Built by Riyan · IDX Exchange Agentic AI Engineering Intern, Fall 2026
 | 5 | Market Analytics | Done | [Week 5 doc](docs/WEEK5_MARKET_STATS.md), `src/market/`, `npm run market` (medians, $/sqft, DOM, sale-to-list, inventory, trend, compare) |
 | 6 | Embeddings & Vector Search | Done | [Week 6 doc](docs/WEEK6_SEMANTIC_SEARCH.md), `src/semantic/`, `npm run embed:index`, `npm run semantic` (Gemini or OpenAI embeddings, hybrid SQL + vector ranking) |
 | 7 | Recommendation Engine | Done | [Week 7 doc](docs/WEEK7_RECOMMENDATIONS.md), `src/recommend/`, `npm run recommend` (fit + value vs sold comps + freshness + likes, "homes like #2", explanations) |
-| 8 | RAG Pipeline | | |
+| 8 | RAG Pipeline | Done | [Week 8 doc](docs/WEEK8_RAG.md), `knowledge/`, `src/rag/`, `npm run ask`, `npm run rag:index`, `npm run rag:market-docs` (BM25 + optional embeddings, cited answers) |
 | 9 | Multi-Agent Orchestration | | |
 | 10 | WhatsApp Layer | | |
 | 11 | Email Agents & Safety | | |
@@ -38,6 +38,8 @@ src/agent/       Week 4-6 message router (npm run chat), market routing
 src/market/      Week 5 market stats
 src/semantic/    Week 6 embeddings, vector store, hybrid search
 src/recommend/   Week 7 recommendation engine (scoring, likes, similar homes)
+src/rag/         Week 8 knowledge base: chunking, BM25 + embeddings, cited answers
+knowledge/       Week 8 docs the assistant answers from (schema notes, RESO/Trestle, primer, guide)
 tests/           unit tests (npm test) and DB tests (npm run test:db)
 sql/             DB/user setup (MLS dumps go in data/, which is gitignored)
 ```
@@ -65,6 +67,7 @@ npm test && npm run test:db
 npm run -s chat -- --user me "3 bed condos in Irvine under 1.5M"
 npm run -s chat -- --user me "how's the Irvine condo market?"
 npm run -s chat -- --user me "best deals in Irvine under 1.5M"
+npm run -s ask -- "what does months of supply mean?"
 npm run embed:index -- --city Irvine && npm run -s chat -- --user me "quiet street with a big backyard in Irvine"
 cp -r skills/idx-assistant ~/.openclaw/workspace/skills/
 ```
