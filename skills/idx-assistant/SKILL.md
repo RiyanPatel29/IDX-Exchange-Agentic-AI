@@ -3,7 +3,7 @@ name: idx-assistant
 description: Main IDX real estate assistant with memory. Use for ANY message about finding homes, condos, townhomes or land in California, follow-ups on an earlier search ("more", "next", "only ones with a pool", "cheaper", "what about Tustin", "tell me about #2", "sort by newest", "start over"), descriptive requests ("quiet street with a big backyard", "modern kitchen near a park"), questions about real estate terms and the MLS data ("what does DOM mean?", "which column has bedrooms?"), recommendations ("recommend", "best deals", "homes like #2", "I like #3", "not #4", "my favorites"), and market questions (prices, median, price per sqft, days on market, trends, recent sales, buyer's vs seller's market, comparing cities). Remembers each user's last search.
 ---
 
-# IDX Assistant (Weeks 4-9: search, market stats, description search, recommendations, knowledge, multi-part messages)
+# IDX Assistant (Weeks 4-10: search, market stats, description search, recommendations, knowledge, multi-part messages, WhatsApp layer)
 
 Every property message goes through one command. It remembers the user's last search,
 so follow-ups refine it instead of starting over. Replaces the `property-search` skill
@@ -69,9 +69,14 @@ Market questions (Week 5) go through the same command:
 - "is Tustin a buyer's market?", "compare Irvine vs Tustin vs Lake Forest"
 - Follow-ups after a market answer: "what about Tustin", "compare it with Lake Forest", "last 3 months", "condos only"
 
+Greetings and shortcuts also go through the command (Week 10): "hi", "help", "/reset", "/likes",
+"/about". It returns the welcome menu, data notes, or runs the shortcut. If a sender writes too fast,
+it returns a "please wait" message: send it as-is and don't retry.
+
 ## How to reply
 
 - Send the output as-is. It's already formatted for WhatsApp.
+- A long reply comes back already split, each piece ending with (1/2), (2/2)... Send each piece as its own message, in order.
 - If the output is `NOT_A_PROPERTY_REQUEST`, answer the user yourself (greetings, general questions).
 - If it asks "Which city should I search?" or "Which city's market...", send that. Their next message (just a city) goes back through the command.
 - Never make up listings, prices, addresses or agent details.

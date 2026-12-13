@@ -10,8 +10,9 @@
 //
 // If the message isn't a property request, it prints NOT_A_PROPERTY_REQUEST so the
 // agent knows to answer the user itself.
-import { type Deps } from "./handleMessage.ts";
-import { orchestrate } from "../orchestrator/orchestrate.ts";
+import { assistant, type AssistantDeps } from "./assistant.ts";
+import { FileRateLimiter } from "../whatsapp/rateLimit.ts";
+import { FileLogger } from "../whatsapp/logger.ts";
 import { FileSessionStore } from "../session/sessionStore.ts";
 import { searchActiveListings, getListingById, getSoldComps } from "../db/listings.ts";
 import { getMarketReport } from "../market/marketStats.ts";
@@ -35,8 +36,10 @@ function parseArgs(argv: string[]) {
   return { text: words.join(" ").trim(), o };
 }
 
-export function defaultDeps(): Deps {
+export function defaultDeps(): AssistantDeps {
   return {
+    limiter: new FileRateLimiter(),                           // Week 10
+    logger: new FileLogger(),                                 // Week 10
     store: new FileSessionStore(),
     search: searchActiveListings,
     getListing: getListingById,
@@ -59,11 +62,11 @@ async function main() {
     process.exit(1);
   }
 
-  // Week 9: the orchestrator splits mixed messages and runs each part's agent
-  const reply = await orchestrate(o.user, text, deps);
+  // Week 10: full WhatsApp pipeline (clean input, commands, rate limit, orchestrator, formatting, log)
+  const reply = await assistant(o.user, text, deps);
   if (o.json) { console.log(JSON.stringify(reply, null, 2)); return; }
-  if (o.trace) console.error(reply.trace.map((t) => `[${t.agent}${t.ok ? "" : " FAILED"}] ${t.intent} ${t.ms}ms "${t.text}"`).join("\n"));
-  console.log(reply.text ?? "NOT_A_PROPERTY_REQUEST");
+  if (o.trace) console.error(`[${reply.agents.join(", ") || "none"}] ${reply.intent}`);
+  console.log(reply.parts.length ? reply.parts.join("\n\n") : "NOT_A_PROPERTY_REQUEST");
 }
 
 main()

@@ -20,7 +20,7 @@ Built by Riyan · IDX Exchange Agentic AI Engineering Intern, Fall 2026
 | 7 | Recommendation Engine | Done | [Week 7 doc](docs/WEEK7_RECOMMENDATIONS.md), `src/recommend/`, `npm run recommend` (fit + value vs sold comps + freshness + likes, "homes like #2", explanations) |
 | 8 | RAG Pipeline | Done | [Week 8 doc](docs/WEEK8_RAG.md), `knowledge/`, `src/rag/`, `npm run ask`, `npm run rag:index`, `npm run rag:market-docs` (BM25 + optional embeddings, cited answers) |
 | 9 | Multi-Agent Orchestration | Done | [Week 9 doc](docs/WEEK9_ORCHESTRATOR.md), `src/orchestrator/` (split mixed messages into jobs, route each to a specialist, shared context, failure isolation, `--trace`) |
-| 10 | WhatsApp Layer | | |
+| 10 | WhatsApp Layer | Done | [Week 10 doc](docs/WEEK10_WHATSAPP.md), `src/whatsapp/`, `src/agent/assistant.ts` (help menu, shortcuts, input cleanup, message splitting, rate limits, privacy-safe logs), `npm run health` |
 | 11 | Email Agents & Safety | | |
 | 12 | Capstone Demo | | |
 
@@ -40,6 +40,7 @@ src/semantic/    Week 6 embeddings, vector store, hybrid search
 src/recommend/   Week 7 recommendation engine (scoring, likes, similar homes)
 src/rag/         Week 8 knowledge base: chunking, BM25 + embeddings, cited answers
 src/orchestrator/ Week 9 router: splits mixed messages, runs each specialist, stitches replies
+src/whatsapp/     Week 10 WhatsApp layer: input cleanup, commands, splitting, rate limit, logs, health check
 knowledge/       Week 8 docs the assistant answers from (schema notes, RESO/Trestle, primer, guide)
 tests/           unit tests (npm test) and DB tests (npm run test:db)
 sql/             DB/user setup (MLS dumps go in data/, which is gitignored)
@@ -63,6 +64,7 @@ npm install -g openclaw@latest && openclaw onboard --install-daemon   # Anthropi
 Day to day:
 
 ```bash
+npm run health        # Week 10: checks MySQL, gateway, skill, keys, indexes, WSL; prints fixes
 npm install
 npm test && npm run test:db
 npm run -s chat -- --user me "3 bed condos in Irvine under 1.5M"
