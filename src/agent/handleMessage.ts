@@ -5,6 +5,7 @@
 // Week 6 adds description search ("quiet street with a big backyard") via embeddings.
 // Week 7 adds recommendations ("best deals in Irvine", "homes like #2", "I like #3").
 // Week 8 adds knowledge questions ("what does months of supply mean?") answered from docs.
+// Week 11 adds email drafts that only go out after "send".
 //
 // Database calls are passed in (deps) so tests can run without MySQL.
 import type { PropertyFilters } from "../search/parsePropertyQuery.ts";
@@ -25,6 +26,7 @@ import { formatRecPage, formatFavorites } from "../recommend/formatRec.ts";
 import { parsePropertyQuery, activeFilters } from "../search/parsePropertyQuery.ts";
 import type { KnowledgeBase } from "../rag/knowledgeBase.ts";
 import { answerQuestion, isKnowledgeQuestion } from "../rag/answer.ts";
+import { parseEmailAction, runEmailAction, type EmailDeps } from "../email/emailAgent.ts";
 import { interpretFollowUp, median } from "../session/followUp.ts";
 import { newSession, type SessionState, type SessionStore } from "../session/sessionStore.ts";
 
@@ -41,11 +43,14 @@ export interface Deps {
   rec?: RecDeps;
   // Week 8 (optional)
   kb?: () => Promise<KnowledgeBase>;
+  // Week 11 (optional)
+  email?: EmailDeps;
 }
 
 export interface Reply {
   intent: string;      // reset | search | refine | page | details | need_city | market | need_market_city
-                       // | semantic | recommend | similar | like | dislike | favorites | knowledge | none
+                       // | semantic | recommend | similar | like | dislike | favorites | knowledge
+                       // | email_draft | email_sent | email_cancel | email_need | none
   text: string | null; // null = not a property message, the agent should answer itself
   changes?: string[];
 }
@@ -118,6 +123,17 @@ async function runSearch(
 export async function handleMessage(userId: string, text: string, deps: Deps): Promise<Reply> {
   const s = await deps.store.get(userId);
   const msg = String(text || "").trim();
+
+  // Week 11: email drafts, and "send" / "cancel" / edits while a draft is waiting
+  if (deps.email) {
+    const action = parseEmailAction(msg, Boolean(s.pendingEmail));
+    if (action) {
+      const r = await runEmailAction(s, action, deps.email);
+      remember(s, msg, r.intent);
+      await deps.store.save(s);
+      return r;
+    }
+  }
 
   // Week 8: "what does DOM mean?" -> answer from the knowledge base (only when the docs cover it)
   if (deps.kb && isKnowledgeQuestion(msg) && !parsePropertyQuery(msg).city) {

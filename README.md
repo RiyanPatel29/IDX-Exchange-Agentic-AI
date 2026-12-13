@@ -21,7 +21,7 @@ Built by Riyan · IDX Exchange Agentic AI Engineering Intern, Fall 2026
 | 8 | RAG Pipeline | Done | [Week 8 doc](docs/WEEK8_RAG.md), `knowledge/`, `src/rag/`, `npm run ask`, `npm run rag:index`, `npm run rag:market-docs` (BM25 + optional embeddings, cited answers) |
 | 9 | Multi-Agent Orchestration | Done | [Week 9 doc](docs/WEEK9_ORCHESTRATOR.md), `src/orchestrator/` (split mixed messages into jobs, route each to a specialist, shared context, failure isolation, `--trace`) |
 | 10 | WhatsApp Layer | Done | [Week 10 doc](docs/WEEK10_WHATSAPP.md), `src/whatsapp/`, `src/agent/assistant.ts` (help menu, shortcuts, input cleanup, message splitting, rate limits, privacy-safe logs), `npm run health` |
-| 11 | Email Agents & Safety | | |
+| 11 | Email Agents & Safety | Done | [Week 11 doc](docs/WEEK11_EMAIL_SAFETY.md), `src/email/` (draft-then-approve, Gmail SMTP or outbox, caps, audit log), `src/safety/` (fair housing, data export, injection, private info, advice note) |
 | 12 | Capstone Demo | | |
 
 ## Repo layout
@@ -41,6 +41,8 @@ src/recommend/   Week 7 recommendation engine (scoring, likes, similar homes)
 src/rag/         Week 8 knowledge base: chunking, BM25 + embeddings, cited answers
 src/orchestrator/ Week 9 router: splits mixed messages, runs each specialist, stitches replies
 src/whatsapp/     Week 10 WhatsApp layer: input cleanup, commands, splitting, rate limit, logs, health check
+src/email/       Week 11 email agent: drafts, approval, Gmail SMTP or data/outbox, audit
+src/safety/      Week 11 safety rules checked before any agent runs
 knowledge/       Week 8 docs the assistant answers from (schema notes, RESO/Trestle, primer, guide)
 tests/           unit tests (npm test) and DB tests (npm run test:db)
 sql/             DB/user setup (MLS dumps go in data/, which is gitignored)

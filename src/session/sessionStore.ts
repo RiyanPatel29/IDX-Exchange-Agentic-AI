@@ -38,6 +38,10 @@ export interface SessionState {
   liked: string[];                   // listing ids they liked (max 30)
   disliked: string[];                // listing ids they passed on (max 50)
   lastDetailId: string | null;       // last "tell me about #N", so "homes like this" works
+  // Week 11: email draft waiting for "send", and today's send count
+  pendingEmail: import("../email/emailAgent.ts").PendingEmail | null;
+  emailDay: string;
+  emailCount: number;
   lastIntent: string | null;
   history: { at: string; text: string; intent: string }[]; // last 10 messages, for debugging
   updatedAt: number;
@@ -49,7 +53,8 @@ export function newSession(userId: string): SessionState {
     page: 1, limit: 5, lastResultIds: [], lastResultStart: 1, totalPages: 0,
     shown: { minPrice: null, maxPrice: null, medianSqft: null },
     lastMarket: null, recRanked: [], recPoolSize: 0, recAnchor: null, liked: [], disliked: [],
-    lastDetailId: null, lastIntent: null, history: [], updatedAt: Date.now(),
+    lastDetailId: null, pendingEmail: null, emailDay: "", emailCount: 0,
+    lastIntent: null, history: [], updatedAt: Date.now(),
   };
 }
 
@@ -71,7 +76,8 @@ function expired(s: SessionState, ttlMin: number): boolean {
 
 // When a session expires the search is forgotten, but likes/dislikes are kept (Week 7)
 function expiredKeepTaste(old: SessionState, id: string): SessionState {
-  return { ...newSession(id), liked: old.liked ?? [], disliked: old.disliked ?? [] };
+  return { ...newSession(id), liked: old.liked ?? [], disliked: old.disliked ?? [],
+    emailDay: old.emailDay ?? "", emailCount: old.emailCount ?? 0 }; // the daily email cap survives too
 }
 
 function cleanId(userId: string): string {
