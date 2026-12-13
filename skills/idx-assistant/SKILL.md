@@ -3,7 +3,7 @@ name: idx-assistant
 description: Main IDX real estate assistant with memory. Use for ANY message about finding homes, condos, townhomes or land in California, follow-ups on an earlier search ("more", "next", "only ones with a pool", "cheaper", "what about Tustin", "tell me about #2", "sort by newest", "start over"), descriptive requests ("quiet street with a big backyard", "modern kitchen near a park"), questions about real estate terms and the MLS data ("what does DOM mean?", "which column has bedrooms?"), recommendations ("recommend", "best deals", "homes like #2", "I like #3", "not #4", "my favorites"), and market questions (prices, median, price per sqft, days on market, trends, recent sales, buyer's vs seller's market, comparing cities). Remembers each user's last search.
 ---
 
-# IDX Assistant (Weeks 4-8: search with memory, market stats, description search, recommendations, knowledge)
+# IDX Assistant (Weeks 4-9: search, market stats, description search, recommendations, knowledge, multi-part messages)
 
 Every property message goes through one command. It remembers the user's last search,
 so follow-ups refine it instead of starting over. Replaces the `property-search` skill
@@ -18,6 +18,11 @@ cd ~/idx-openclaw-assistant && npm run -s chat -- --user "<sender number>" "<use
 ```
 
 If you don't know the sender, use `--user me`. Always use the same id for the same person.
+
+Pass the whole message as-is, even when it asks for several things at once
+("show me condos in Irvine under 1M and how's the market there?"). The command splits it into
+parts, runs the right specialist for each, and returns one reply with a header per part (Week 9).
+Do NOT split the message yourself or call the command once per part.
 
 Pass follow-ups as-is. Do NOT rewrite "more" into a full query, the command already knows the last search.
 Examples of what it understands:

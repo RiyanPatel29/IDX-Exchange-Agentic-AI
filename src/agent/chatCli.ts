@@ -6,10 +6,12 @@
 //   npm run -s chat -- --user "+15551234567" "tell me about #2"
 //   npm run -s chat -- --user me --session      (print the saved session, for debugging)
 //   npm run -s chat -- --user me --reset
+//   npm run -s chat -- --user me --trace "condos in Irvine and how's the market there"   (Week 9: show which agents ran)
 //
 // If the message isn't a property request, it prints NOT_A_PROPERTY_REQUEST so the
 // agent knows to answer the user itself.
-import { handleMessage, type Deps } from "./handleMessage.ts";
+import { type Deps } from "./handleMessage.ts";
+import { orchestrate } from "../orchestrator/orchestrate.ts";
 import { FileSessionStore } from "../session/sessionStore.ts";
 import { searchActiveListings, getListingById, getSoldComps } from "../db/listings.ts";
 import { getMarketReport } from "../market/marketStats.ts";
@@ -20,13 +22,14 @@ import { closePool } from "../db/pool.ts";
 
 function parseArgs(argv: string[]) {
   const words: string[] = [];
-  const o = { user: process.env.IDX_USER || "me", reset: false, session: false, json: false };
+  const o = { user: process.env.IDX_USER || "me", reset: false, session: false, json: false, trace: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--user") o.user = argv[++i] ?? "me";
     else if (a === "--reset") o.reset = true;
     else if (a === "--session") o.session = true;
     else if (a === "--json") o.json = true;
+    else if (a === "--trace") o.trace = true;
     else words.push(a);
   }
   return { text: words.join(" ").trim(), o };
@@ -56,8 +59,10 @@ async function main() {
     process.exit(1);
   }
 
-  const reply = await handleMessage(o.user, text, deps);
+  // Week 9: the orchestrator splits mixed messages and runs each part's agent
+  const reply = await orchestrate(o.user, text, deps);
   if (o.json) { console.log(JSON.stringify(reply, null, 2)); return; }
+  if (o.trace) console.error(reply.trace.map((t) => `[${t.agent}${t.ok ? "" : " FAILED"}] ${t.intent} ${t.ms}ms "${t.text}"`).join("\n"));
   console.log(reply.text ?? "NOT_A_PROPERTY_REQUEST");
 }
 
